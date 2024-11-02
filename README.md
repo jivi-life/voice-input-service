@@ -13,7 +13,7 @@
 `pip install -r packages.txt`
 
 ## Features
-- [OpenWakeWord](https://github.com/dscripka/openWakeWord/tree/main) 를 활용한 WakeWord detection 
+- [OpenWakeWord](https://github.com/dscripka/openWakeWord/tree/main) 를 활용한 WakeWord Detection 
 - [Silero VAD](https://github.com/snakers4/silero-vad) 를 활용한 Voice Activity Detection
 - [Faster Whisper](https://github.com/guoyww/faster-whisper) 를 활용한 Speech Recognition
 
