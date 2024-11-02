@@ -3,7 +3,7 @@ import numpy as np
 import torch
 import os
 import wave
-import const
+import sources.variables.const as const
 import time
 import glob_variable
 

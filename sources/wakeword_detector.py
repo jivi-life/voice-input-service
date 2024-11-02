@@ -10,8 +10,8 @@ import datetime
 from utils.beep import playBeep
 import threading
 import voice_recorder
-import const
-import glob_variable
+import sources.variables.const as const
+import sources.variables.glob_variable as glob_variable
 
 # Get microphone stream
 audio = pyaudio.PyAudio()
