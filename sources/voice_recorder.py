@@ -5,7 +5,7 @@ import os
 import wave
 import time
 from variables import const, glob_variable
-
+from utils import logger
 audio = pyaudio.PyAudio()
 model, utils = torch.hub.load(repo_or_dir='snakers4/silero-vad',
                               model='silero_vad',
@@ -41,13 +41,11 @@ def stop_recording_and_save_audio(output_dir):
     waveFile.close()
 
     glob_variable.record_data = []
-    record_end_time = time.strftime("%Y_%m_%d_%H_%M_%S")
-    print(f'녹음 종료 : {record_end_time}')
+    logger.info("녹음 종료")
 
 
 def recorder(stream):
-    record_start_time = time.strftime("%Y_%m_%d_%H_%M_%S")
-    print(f'녹음 시작 : {record_start_time}')
+    logger.info("녹음 시작")
 
     glob_variable.record_data = []
     
@@ -62,7 +60,7 @@ def recorder(stream):
 
         new_confidence = model(torch.from_numpy(audio_float32), const.RECORD_RATE).item()
 
-        print(new_confidence)
+        logger.info(new_confidence)
 
         if new_confidence < const.VAD_CONFIDENCE_THRESHOLD and time.time() - record_start_time > const.VAD_MIN_RECORD_TIME:
             stop_recording_and_save_audio(const.OUTPUT_DIR)

@@ -1,5 +1,7 @@
 import os
 import platform
+
+import torch
 if platform.system() == "Windows":
     import pyaudiowpatch as pyaudio
 else:
@@ -12,6 +14,7 @@ from utils.beep import playBeep
 import threading
 import voice_recorder
 from variables import const, glob_variable
+from utils import logger
 
 audio = pyaudio.PyAudio()
 mic_stream = audio.open(format=const.MIC_FORMAT, channels=const.MIC_CHANNELS, rate=const.MIC_RATE, input=True, frames_per_buffer=const.MIC_CHUNK)
@@ -26,7 +29,10 @@ owwModel = Model(
 )
 
 if __name__ == "__main__":
-    print("듣는 중...\n")
+    logger.info("듣기 시작")
+
+    logger.info(np.__version__)
+    logger.info(torch.__version__)
     
     while True:
         if not glob_variable.recording_onair:
@@ -36,8 +42,7 @@ if __name__ == "__main__":
             # 예) prediction = {'jeebeeya': 0.9999999999999999}
             for mdl in prediction.keys():
                 if prediction[mdl] >= const.WAKEUP_THRESHOLD:
-                    detect_time = datetime.datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-                    print(f'\"{mdl}\" 모델 감지됨 : {detect_time}!')
+                    logger.info(f'\"{mdl}\" 모델 감지')
 
                     if not const.DISABLE_ACTIVATION_SOUND:
                         playBeep('./audios/activation.wav', audio)
