@@ -1,25 +1,33 @@
 # JIBI STT
-## Useful commands
-- venv 가상환경 생성
+## 개발환경 설정
+### 의존성 패키지 설치
+1. 라이브러리 설치
+`brew install portaudio`
+
+2. (최초 1회) venv 가상환경 생성
 `python3 -m venv .venv`
 
-- 가상환경 진입
+3. 가상환경 진입
 `source .venv/bin/activate`
 
-- 의존성 패키지 정보 업데이트
-`pip freeze > packages.txt`
+4. 가상환경 확인
+`which pip`
 
-- 의존성 패키지 설치
+5. 의존성 패키지 설치
 `pip install -r packages.txt`
 
-## Features
+### 의존성 패키지 업데이트
+1. 필요한 패키지 설치
+
+2. 의존성 패키지 정보 업데이트
+`pip freeze > packages.txt`
+
+## 사용 라이브러리
 - [OpenWakeWord](https://github.com/dscripka/openWakeWord/tree/main) 를 활용한 WakeWord Detection (Apache 2.0 License)
 - [Silero VAD](https://github.com/snakers4/silero-vad) 를 활용한 Voice Activity Detection (MIT License)
 - [Faster Whisper](https://github.com/guoyww/faster-whisper) 를 활용한 Speech Recognition (MIT License)
 
-
-
-## References
+## 참고자료
 - [Wakeword 모델 학습에 대한 상세 가이드](https://github.com/dscripka/openWakeWord/blob/main/notebooks/training_models.ipynb)
 - [학습데이터 벌크 생성을 위한 상세 가이드](https://github.com/dscripka/openWakeWord/blob/main/docs/synthetic_data_generation.md)
 - [Home Assistant Wakewords Collection](https://github.com/fwartner/home-assistant-wakewords-collection?tab=readme-ov-file)
