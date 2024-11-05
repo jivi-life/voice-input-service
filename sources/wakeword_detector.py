@@ -6,16 +6,17 @@ else:
     import pyaudio
 import numpy as np
 from openwakeword.model import Model
+from openwakeword.utils import download_models
 import datetime
 from utils.beep import playBeep
 import threading
 import voice_recorder
-import sources.variables.const as const
-import sources.variables.glob_variable as glob_variable
+from variables import const, glob_variable
 
-# Get microphone stream
 audio = pyaudio.PyAudio()
 mic_stream = audio.open(format=const.MIC_FORMAT, channels=const.MIC_CHANNELS, rate=const.MIC_RATE, input=True, frames_per_buffer=const.MIC_CHUNK)
+
+download_models(model_names=["melspectrogram.tflite", "melspectrogram.onnx"])
 
 owwModel = Model(
     wakeword_models=["./models/jeebeeya.onnx"],

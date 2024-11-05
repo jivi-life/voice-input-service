@@ -3,17 +3,16 @@ import numpy as np
 import torch
 import os
 import wave
-import sources.variables.const as const
 import time
-import glob_variable
+from variables import const, glob_variable
 
 audio = pyaudio.PyAudio()
 model, utils = torch.hub.load(repo_or_dir='snakers4/silero-vad',
                               model='silero_vad',
-                              force_reload=True)
+                              force_reload=False)
 
 if not os.path.exists(const.OUTPUT_DIR):
-    os.mkdir(const.OUTPUT_DIR)
+    os.makedirs(const.OUTPUT_DIR, exist_ok=True)
 
 def validate(model,
              inputs: torch.Tensor):
