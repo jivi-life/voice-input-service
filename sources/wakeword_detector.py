@@ -9,7 +9,7 @@ else:
 import numpy as np
 from openwakeword.model import Model
 from openwakeword.utils import download_models
-import datetime
+import time
 from utils.beep import playBeep
 import threading
 import voice_recorder
@@ -29,20 +29,18 @@ owwModel = Model(
 )
 
 if __name__ == "__main__":
-    logger.info("듣기 시작")
-
-    logger.info(np.__version__)
-    logger.info(torch.__version__)
-    
+    logger.info("Wakeword Detection을 시작합니다.")
     while True:
-        if not glob_variable.recording_onair:
+        if not glob_variable.recording_onair \
+            and (glob_variable.last_recording_end_time is None \
+                 or time.time() - glob_variable.last_recording_end_time > const.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION):
             mic_audio = np.frombuffer(mic_stream.read(const.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
             prediction = owwModel.predict(mic_audio)
 
-            # 예) prediction = {'jeebeeya': 0.9999999999999999}
+            # 예) prediction = {'jeebeeya': 0.0007940829}
             for mdl in prediction.keys():
                 if prediction[mdl] >= const.WAKEUP_THRESHOLD:
-                    logger.info(f'\"{mdl}\" 모델 감지')
+                    logger.info(f'\"{mdl}\" 모델이 감지되었습니다. 정확도: {prediction[mdl]}')
 
                     if not const.DISABLE_ACTIVATION_SOUND:
                         playBeep('./audios/activation.wav', audio)
@@ -50,5 +48,8 @@ if __name__ == "__main__":
                     glob_variable.recording_onair = True
                     recorder = threading.Thread(target=voice_recorder.recorder, args=(mic_stream,))
                     recorder.start()
+                    recorder.join()
+
+                    logger.info("Wakeword Detection을 재시작합니다.")
+                    owwModel.reset()
                     break
-                

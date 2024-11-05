@@ -29,8 +29,6 @@ def int2float(sound):
     return sound
 
 def stop_recording_and_save_audio(output_dir):
-    glob_variable.recording_onair = False
-    
     output_file_name = time.strftime("%Y_%m_%d_%H_%M_%S") + '_output.wav'
 
     waveFile = wave.open(os.path.join(os.path.abspath(output_dir), output_file_name), 'wb')
@@ -41,15 +39,18 @@ def stop_recording_and_save_audio(output_dir):
     waveFile.close()
 
     glob_variable.record_data = []
-    logger.info("녹음 종료")
-
+    glob_variable.last_recording_end_time = time.time()
+    glob_variable.recording_onair = False
+    logger.info("녹음을 종료합니다.")
 
 def recorder(stream):
-    logger.info("녹음 시작")
+    logger.info("녹음을 시작합니다.")
 
     glob_variable.record_data = []
     
     record_start_time = time.time()
+
+    record_end_countdown_start_time = None
 
     while glob_variable.recording_onair:
         audio_chunk = stream.read(const.RECORD_NUM_SAMPLES, exception_on_overflow = False)
@@ -60,8 +61,12 @@ def recorder(stream):
 
         new_confidence = model(torch.from_numpy(audio_float32), const.RECORD_RATE).item()
 
-        logger.info(new_confidence)
-
-        if new_confidence < const.VAD_CONFIDENCE_THRESHOLD and time.time() - record_start_time > const.VAD_MIN_RECORD_TIME:
-            stop_recording_and_save_audio(const.OUTPUT_DIR)
-            break
+        if new_confidence > const.VAD_CONFIDENCE_THRESHOLD:
+            record_end_countdown_start_time = None
+        elif time.time() - record_start_time > const.SEC_FOR_MIN_RECORD_TIME \
+            and (record_end_countdown_start_time is None or time.time() - record_end_countdown_start_time > const.SEC_FOR_RECORD_END_COUNTDOWN):
+            if record_end_countdown_start_time is None:
+                record_end_countdown_start_time = time.time()
+            else:
+                stop_recording_and_save_audio(const.OUTPUT_DIR)
+                break
