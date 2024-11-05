@@ -30,7 +30,7 @@ DISABLE_ACTIVATION_SOUND = False
 
 # VAD Detection Custom 상수
 VAD_CONFIDENCE_THRESHOLD = 0.5
-SEC_FOR_MIN_RECORD_TIME = 1
-SEC_FOR_RECORD_END_COUNTDOWN = 1
+SEC_FOR_MIN_RECORD_TIME = 2         # 최소 녹음 시간
+SEC_FOR_RECORD_END_COUNTDOWN = 1    # VAD 되지 않는 경우 녹음 종료까지 대기 시간. 대기 중 VAD 시 초기화 됨.
 
 OUTPUT_DIR = './audios/output/vad'
