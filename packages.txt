@@ -34,3 +34,4 @@ torchaudio==2.2.2
 tqdm==4.66.5
 typing_extensions==4.12.2
 urllib3==2.2.3
+watchdog==6.0.0
