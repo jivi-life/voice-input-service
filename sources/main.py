@@ -1,4 +1,4 @@
 import wakeword_detector
-
+import threading
 if __name__ == "__main__":
-    wakeword_detector.detect()
+    threading.Thread(target=wakeword_detector.detect).start()
