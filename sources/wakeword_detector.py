@@ -13,19 +13,19 @@ import threading
 import voice_recorder
 from utils import logger
 
-audio = pyaudio.PyAudio()
-mic_stream = audio.open(format=constants.MIC_FORMAT, channels=constants.MIC_CHANNELS, rate=constants.MIC_RATE, input=True, frames_per_buffer=constants.MIC_CHUNK)
+def detect():
+    audio = pyaudio.PyAudio()
+    mic_stream = audio.open(format=constants.MIC_FORMAT, channels=constants.MIC_CHANNELS, rate=constants.MIC_RATE, input=True, frames_per_buffer=constants.MIC_CHUNK)
 
-download_models(model_names=["melspectrogram.tflite", "melspectrogram.onnx"])
+    download_models(model_names=["melspectrogram.tflite", "melspectrogram.onnx"])
 
-owwModel = Model(
-    wakeword_models=["./models/jeebeeya.onnx"],
-    enable_speex_noise_suppression=constants.OPENWAKEWORD_NOISE_SUPPRESSION,
-    vad_threshold = constants.OPENWAKEWORD_VAD_THRESHOLD,
-    inference_framework=constants.OPENWAKEWORD_INFERENCE_FRAMEWORK
-)
+    owwModel = Model(
+        wakeword_models=["./models/jeebeeya.onnx"],
+        enable_speex_noise_suppression=constants.OPENWAKEWORD_NOISE_SUPPRESSION,
+        vad_threshold = constants.OPENWAKEWORD_VAD_THRESHOLD,
+        inference_framework=constants.OPENWAKEWORD_INFERENCE_FRAMEWORK
+    )
 
-if __name__ == "__main__":
     logger.info("Wakeword Detection을 시작합니다.")
     while True:
         mic_audio = np.frombuffer(mic_stream.read(constants.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
