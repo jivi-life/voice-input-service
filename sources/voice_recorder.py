@@ -4,7 +4,7 @@ import torch
 import os
 import wave
 import time
-from variables import constants, glob_variables
+from variables import constants
 from utils import logger
 audio = pyaudio.PyAudio()
 model, utils = torch.hub.load(repo_or_dir='snakers4/silero-vad',
@@ -28,33 +28,30 @@ def int2float(sound):
     sound = sound.squeeze()
     return sound
 
-def stop_recording_and_save_audio(output_dir):
+def stop_recording_and_save_audio(record_data, output_dir):
     output_file_name = time.strftime("%Y_%m_%d_%H_%M_%S") + '_output.wav'
 
     waveFile = wave.open(os.path.join(os.path.abspath(output_dir), output_file_name), 'wb')
     waveFile.setnchannels(constants.RECORD_CHANNELS)
     waveFile.setsampwidth(audio.get_sample_size(constants.RECORD_FORMAT))
     waveFile.setframerate(constants.RECORD_RATE)
-    waveFile.writeframes(b''.join(glob_variables.record_data))
+    waveFile.writeframes(b''.join(record_data))
     waveFile.close()
 
-    glob_variables.record_data = []
-    glob_variables.recording_onair = False
+    record_data = []
     logger.info("녹음을 종료합니다.")
 
 def recorder(stream):
     logger.info("녹음을 시작합니다.")
 
-    glob_variables.record_data = []
-    
+    record_data = []
     record_start_time = time.time()
-
     record_end_countdown_start_time = None
 
-    while glob_variables.recording_onair:
+    while True:
         audio_chunk = stream.read(constants.RECORD_NUM_SAMPLES, exception_on_overflow = False)
     
-        glob_variables.record_data.append(audio_chunk)
+        record_data.append(audio_chunk)
         audio_int16 = np.frombuffer(audio_chunk, np.int16)
         audio_float32 = int2float(audio_int16)
 
@@ -67,5 +64,5 @@ def recorder(stream):
             if record_end_countdown_start_time is None:
                 record_end_countdown_start_time = time.time()
             else:
-                stop_recording_and_save_audio(constants.OUTPUT_DIR)
+                stop_recording_and_save_audio(record_data, constants.OUTPUT_DIR)
                 break

@@ -11,7 +11,6 @@ import time
 from utils.beep import playBeep
 import threading
 import voice_recorder
-from variables import glob_variables
 from utils import logger
 
 audio = pyaudio.PyAudio()
@@ -29,26 +28,24 @@ owwModel = Model(
 if __name__ == "__main__":
     logger.info("Wakeword Detection을 시작합니다.")
     while True:
-        if not glob_variables.recording_onair:
-            mic_audio = np.frombuffer(mic_stream.read(constants.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
-            prediction = owwModel.predict(mic_audio)
+        mic_audio = np.frombuffer(mic_stream.read(constants.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
+        prediction = owwModel.predict(mic_audio)
 
-            # 예) prediction = {'jeebeeya': 0.0007940829}
-            for mdl in prediction.keys():
-                if prediction[mdl] >= constants.WAKEUP_THRESHOLD:
-                    logger.info(f'\"{mdl}\" 모델이 감지되었습니다. 정확도: {prediction[mdl]}')
+        # 예) prediction = {'jeebeeya': 0.0007940829}
+        for mdl in prediction.keys():
+            if prediction[mdl] >= constants.WAKEUP_THRESHOLD:
+                logger.info(f'\"{mdl}\" 모델이 감지되었습니다. 정확도: {prediction[mdl]}')
 
-                    if not constants.DISABLE_ACTIVATION_SOUND:
-                        playBeep('./audios/activation.wav', audio)
+                if not constants.DISABLE_ACTIVATION_SOUND:
+                    playBeep('./audios/activation.wav', audio)
 
-                    glob_variables.recording_onair = True
-                    recorder = threading.Thread(target=voice_recorder.recorder, args=(mic_stream,))
-                    recorder.start()
-                    recorder.join()
+                recorder = threading.Thread(target=voice_recorder.recorder, args=(mic_stream,))
+                recorder.start()
+                recorder.join()
 
-                    logger.info(f"{constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 재시작합니다.")
-                    time.sleep(constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION)
-                    
-                    logger.info("Wakeword Detection을 재시작합니다.")
-                    owwModel.reset()
-                    break
+                logger.info(f"{constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 재시작합니다.")
+                time.sleep(constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION)
+                
+                logger.info("Wakeword Detection을 다시 시작합니다.")
+                owwModel.reset()
+                break
