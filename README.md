@@ -14,7 +14,10 @@
 4. 가상환경 확인
 `which pip`
 
-5. 의존성 패키지 설치
+5. pip 버전 업데이트 (업데이트 후 콘솔 새로시작)
+`pip install --upgrade pip`
+
+6. 의존성 패키지 설치
 `pip install -r packages.txt`
 
 ### 의존성 패키지 업데이트
