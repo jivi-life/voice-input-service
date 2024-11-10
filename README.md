@@ -26,6 +26,10 @@
 2. 의존성 패키지 정보 업데이트
 `pip freeze > packages.txt`
 
+### 로컬 테스트
+1. venv 가상환경 루트에서(jibi-stt) 실행
+`python3 sources/main.py`
+
 ## 사용 라이브러리
 - [OpenWakeWord](https://github.com/dscripka/openWakeWord/tree/main) 를 활용한 WakeWord Detection (Apache 2.0 License)
 - [Silero VAD](https://github.com/snakers4/silero-vad) 를 활용한 Voice Activity Detection (MIT License)
