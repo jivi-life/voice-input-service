@@ -1,8 +1,7 @@
+import time
 import os
 from faster_whisper import WhisperModel
 from utils import logger
-
-
 
 class STTConverter: 
     def __init__(self, model_size, input_dir, output_dir):
@@ -19,13 +18,13 @@ class STTConverter:
 
         segments, info = self.MODEL.transcribe(file_path, beam_size=5, language="ko")
 
-        logger.info(f"STT를 완료했습니다. 결과 텍스트 파일을 생성합니다.")
-        logger.info(segments)
-        # output_file_path = self.OUTPUT_DIR + "/" + file_path.split("/")[-1].replace(".wav", ".txt")
-        # with open(output_file_path, "w") as f:
-        for segment in segments:
-            logger.info("[%.2fs -> %.2fs] %s" % (segment.start, segment.end, segment.text))
-        #         f.write("[%.2fs -> %.2fs] %s\n" % (segment.start, segment.end, segment.text))
-        # f.close()
+        output_file_path = self.OUTPUT_DIR + "/" + file_path.split("/")[-1].replace(".wav", ".txt")
+        logger.info(f"결과 텍스트 파일을 생성합니다. 경로 : {output_file_path}")
+        text_file_generation_start_time = time.time()
 
-        # logger.info(f"결과 텍스트 파일을 생성했습니다. 경로 : {output_file_path}")
+        with open(output_file_path, "w") as f:
+            for segment in segments:
+                f.write(segment.text)
+
+        logger.info(f"결과 텍스트 파일을 생성했습니다. 소요시간 : {time.time() - text_file_generation_start_time}초")
+        logger.info(f"STT를 완료했습니다.")

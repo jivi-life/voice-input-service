@@ -52,17 +52,16 @@ class WakewordDetector:
             mic_audio = np.frombuffer(self.MIC_STREAM.read(self.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
             prediction = self.OWW_MODEL.predict(mic_audio)
 
+            logger.info(prediction)
             # 예) prediction = {'jeebeeya': 0.0007940829}
             for mdl in prediction.keys():
-                #if prediction[mdl] >= self.WAKEWORD_THRESHOLD:
-                if True:
+                if prediction[mdl] >= self.WAKEWORD_THRESHOLD:
                     logger.info(f'\"{mdl}\" 모델이 감지되었습니다. 정확도: {prediction[mdl]}')
 
                     if not self.DISABLE_ACTIVATION_SOUND:
                         playBeep('./audios/activation.wav', self.AUDIO)
 
-                    # output_file_name = self.VOICE_RECORDER.record()
-                    output_file_name = "2024_11_10_17_36_45_output.wav"
+                    output_file_name = self.VOICE_RECORDER.record()
                     self.STT_CONVERTER.convert(output_file_name)
 
                     logger.info(f"{self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 다시 시작합니다.")
