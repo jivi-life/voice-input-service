@@ -11,6 +11,7 @@ import time
 from utils.beep import playBeep
 import threading
 import voice_recorder
+import stt_converter
 from utils import logger
 
 def detect():
@@ -39,9 +40,8 @@ def detect():
                 if not constants.DISABLE_ACTIVATION_SOUND:
                     playBeep('./audios/activation.wav', audio)
 
-                recorder = threading.Thread(target=voice_recorder.recorder, args=(mic_stream,))
-                recorder.start()
-                recorder.join()
+                output_file_name = voice_recorder.record(mic_stream)
+                stt_converter.convert(constants.OUTPUT_DIR + "/" + output_file_name)
 
                 logger.info(f"{constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 재시작합니다.")
                 time.sleep(constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION)

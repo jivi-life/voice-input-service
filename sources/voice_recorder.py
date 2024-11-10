@@ -41,7 +41,9 @@ def stop_recording_and_save_audio(record_data, output_dir):
     record_data = []
     logger.info("녹음을 종료합니다.")
 
-def recorder(stream):
+    return output_file_name
+
+def record(stream):
     logger.info("녹음을 시작합니다.")
 
     record_data = []
@@ -64,5 +66,4 @@ def recorder(stream):
             if record_end_countdown_start_time is None:
                 record_end_countdown_start_time = time.time()
             else:
-                stop_recording_and_save_audio(record_data, constants.OUTPUT_DIR)
-                break
+                return stop_recording_and_save_audio(record_data, constants.OUTPUT_DIR)
