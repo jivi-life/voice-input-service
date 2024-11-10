@@ -5,7 +5,7 @@ from utils import logger
 
 class STTConverter: 
     def __init__(self, model_size, input_dir, output_dir):
-        self.MODEL = WhisperModel(model_size, device="cpu", compute_type="int8")
+        self.MODEL = WhisperModel(model_size, device="cpu", compute_type="int8", cpu_threads=4)
         self.INPUT_DIR = input_dir
         self.OUTPUT_DIR = output_dir
 

@@ -35,5 +35,5 @@ SEC_FOR_RECORD_END_COUNTDOWN = 1    # VAD 되지 않는 경우 녹음 종료까�
 VAD_OUTPUT_DIR = './audios/output/vad'
 
 # STT Converter Custom 상수
-STT_MODEL_SIZE = "medium"
+STT_MODEL_SIZE = "small"
 STT_OUTPUT_DIR = './audios/output/stt'
