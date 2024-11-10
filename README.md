@@ -3,6 +3,7 @@
 ### 의존성 패키지 설치
 1. 라이브러리 설치
 `brew install portaudio`
+`brew install pkgconfig`
 
 2. (최초 1회) venv 가상환경 생성
 `python3 -m venv .venv`
