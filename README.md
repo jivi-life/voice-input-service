@@ -1,5 +1,6 @@
 # JIBI STT
 ## 개발환경 설정
+### python 3.11 설치
 ### 의존성 패키지 설치
 1. 라이브러리 설치
 `brew install portaudio`
