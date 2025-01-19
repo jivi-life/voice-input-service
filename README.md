@@ -6,7 +6,8 @@
 `brew install pkgconfig`
 
 2. (최초 1회) venv 가상환경 생성
-`python3 -m venv .venv`
+# 파이썬 3.11로 환경 생성 권장 (ctranslate2, torchaudio 호환성 문제 있음)
+`python3.11 -m venv .venv`
 
 3. 가상환경 진입
 `source .venv/bin/activate`
