@@ -1,23 +1,16 @@
-import pyaudio
 import numpy as np
 import torch
-import os
-import wave
 import time
 from utils import logger
 
 class VoiceRecorder:
-    def __init__(self, stream, audio, output_dir, sec_for_min_record_time, sec_for_record_end_countdown, record_channels, record_format, record_rate, record_num_samples, vad_confidence_threshold):
+    def __init__(self, stream, audio, sec_for_min_record_time, sec_for_record_end_countdown, record_channels, record_format, record_rate, record_num_samples, vad_confidence_threshold):
         self.AUDIO = audio
         
         model, utils = torch.hub.load(repo_or_dir='snakers4/silero-vad',
                               model='silero_vad',
                               force_reload=False)
         self.MODEL = model
-
-        self.OUTPUT_DIR = output_dir
-        if not os.path.exists(self.OUTPUT_DIR):
-            os.makedirs(self.OUTPUT_DIR, exist_ok=True)
         
         self.STREAM = stream
 
@@ -40,25 +33,13 @@ class VoiceRecorder:
             sound *= 1/32768
         sound = sound.squeeze()
         return sound
-    
-    def get_output_file_name(self):
-        return time.strftime("%Y_%m_%d_%H_%M_%S") + '_output.wav'
 
-
-    def stop_recording_and_save_audio(self):
-        output_file_name = self.get_output_file_name()
-
-        waveFile = wave.open(os.path.join(os.path.abspath(self.OUTPUT_DIR), output_file_name), 'wb')
-        waveFile.setnchannels(self.RECORD_CHANNELS)
-        waveFile.setsampwidth(self.AUDIO.get_sample_size(self.RECORD_FORMAT))
-        waveFile.setframerate(self.RECORD_RATE)
-        waveFile.writeframes(b''.join(self.record_data))
-        waveFile.close()
-
+    def stop_recording(self):
+        # Combine all audio chunks into one byte string
+        audio_data = b''.join(self.record_data)
         self.record_data = []
         logger.info("녹음을 종료합니다.")
-
-        return output_file_name
+        return audio_data
 
     def record(self):
         logger.info("녹음을 시작합니다.")
@@ -82,4 +63,4 @@ class VoiceRecorder:
                 if self.record_end_countdown_start_time is None:
                     self.record_end_countdown_start_time = time.time()
                 else:
-                    return self.stop_recording_and_save_audio()
+                    return self.stop_recording()

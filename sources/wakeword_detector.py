@@ -29,7 +29,6 @@ class WakewordDetector:
 
         self.VOICE_RECORDER = VoiceRecorder(stream=self.MIC_STREAM
                                             , audio=self.AUDIO
-                                            , output_dir=constants.VAD_OUTPUT_DIR
                                             , sec_for_min_record_time=constants.SEC_FOR_MIN_RECORD_TIME
                                             , sec_for_record_end_countdown=constants.SEC_FOR_RECORD_END_COUNTDOWN
                                             , record_channels=constants.RECORD_CHANNELS
@@ -37,14 +36,11 @@ class WakewordDetector:
                                             , record_rate=constants.RECORD_RATE
                                             , record_num_samples=constants.RECORD_NUM_SAMPLES
                                             , vad_confidence_threshold=constants.VAD_CONFIDENCE_THRESHOLD)
-        self.STT_CONVERTER = STTConverter(model_size=constants.STT_MODEL_SIZE, input_dir=constants.VAD_OUTPUT_DIR, output_dir=constants.STT_OUTPUT_DIR)
+        self.STT_CONVERTER = STTConverter(model_size=constants.STT_MODEL_SIZE)
 
         self.WAKEWORD_THRESHOLD = constants.WAKEUP_THRESHOLD    
         self.DISABLE_ACTIVATION_SOUND = constants.DISABLE_ACTIVATION_SOUND
-        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION  
-        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION
-        
-        
+        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION
 
     def detect(self):
         logger.info("Wakeword Detection을 시작합니다.")
@@ -61,8 +57,9 @@ class WakewordDetector:
                     if not self.DISABLE_ACTIVATION_SOUND:
                         playBeep('./audios/activation.wav', self.AUDIO)
 
-                    output_file_name = self.VOICE_RECORDER.record()
-                    self.STT_CONVERTER.convert(output_file_name)
+                    audio_data = self.VOICE_RECORDER.record()
+                    text = self.STT_CONVERTER.convert(audio_data)
+                    logger.info(f"변환된 텍스트: {text}")
 
                     logger.info(f"{self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 다시 시작합니다.")
                     time.sleep(self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION)
