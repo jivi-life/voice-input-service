@@ -1,4 +1,5 @@
 import platform
+from controller.controller_v2 import ControllerV2
 from variables import constants
 if platform.system() == "Windows":
     import pyaudiowpatch as pyaudio
@@ -41,6 +42,7 @@ class WakewordDetector:
         self.WAKEWORD_THRESHOLD = constants.WAKEUP_THRESHOLD    
         self.DISABLE_ACTIVATION_SOUND = constants.DISABLE_ACTIVATION_SOUND
         self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION
+        self.COMMAND_PROCESSOR = ControllerV2()
 
     def detect(self):
         logger.info("Wakeword Detection을 시작합니다.")
@@ -48,7 +50,7 @@ class WakewordDetector:
             mic_audio = np.frombuffer(self.MIC_STREAM.read(self.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
             prediction = self.OWW_MODEL.predict(mic_audio)
 
-            logger.info(prediction)
+            # logger.info(prediction)
             # 예) prediction = {'jeebeeya': 0.0007940829}
             for mdl in prediction.keys():
                 if prediction[mdl] >= self.WAKEWORD_THRESHOLD:
@@ -59,6 +61,7 @@ class WakewordDetector:
 
                     audio_data = self.VOICE_RECORDER.record()
                     text = self.STT_CONVERTER.convert(audio_data)
+                    self.COMMAND_PROCESSOR.execute_command(text)
                     logger.info(f"변환된 텍스트: {text}")
 
                     logger.info(f"{self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 다시 시작합니다.")
