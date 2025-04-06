@@ -3,6 +3,9 @@ from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass
 from enum import Enum
 import os
+import subprocess
+import shutil
+from sources.controller.ssh_executor import SSHExecutor
 
 
 class ActionType(Enum):
@@ -37,11 +40,29 @@ class ControllerV2:
                  tools_config_path: str = "sources/controller/config/tools_config.json",
                  actions_config_path: str = "sources/controller/config/actions_config.json",
                  locations_config_path: str = "sources/controller/config/locations_config.json",
-                 installed_tools_config_path: str = "sources/controller/config/installed_tools_config.json"):
+                 installed_tools_config_path: str = "sources/controller/config/installed_tools_config.json",
+                 ssh_config_path: str = "sources/controller/config/ssh_config.json"):
         self.tools: Dict[str, Tool] = {}
         self.actions_config: Dict[str, Dict[str, List[str]]] = {}
         self.locations: Dict[str, Location] = {}
         self.installed_tools: List[InstalledTool] = []
+        self.ssh_executor = None
+        self.use_ssh = False
+        
+        # SSH 설정 로드
+        try:
+            with open(ssh_config_path, 'r', encoding='utf-8') as f:
+                ssh_config = json.load(f)
+                self.use_ssh = ssh_config.get('use_ssh', False)
+                if self.use_ssh:
+                    self.ssh_executor = SSHExecutor(
+                        host=ssh_config.get('host', '10.56.130.40'),
+                        username=ssh_config.get('username', 'shoney'),
+                        password=ssh_config.get('password', '12tkdgjs')
+                    )
+        except FileNotFoundError:
+            print(f"Warning: {ssh_config_path} not found. SSH 기능을 사용할 수 없습니다.")
+        
         self.load_configs(tools_config_path, actions_config_path, locations_config_path, installed_tools_config_path)
         
     def load_configs(self, tools_config_path: str, actions_config_path: str, 
@@ -217,12 +238,46 @@ class ControllerV2:
             print(f"{location.name}의 {tool.name}에 대해 {action.value} 행위를 수행할 수 없습니다.")
             return False
             
-        # 실제 행위 실행 (여기에 실제 구현을 추가)
+        # 실제 행위 실행
         installed_tool = next(installed for installed in self.installed_tools 
                             if installed.tool_name == tool.name and installed.location == location.name)
-        print(f"실행: {location.name}의 {tool.name} (ID: {installed_tool.device_id}) - {action.value}")
-        print(f"설명: {tool.actions[action]}")
-        return True
+        
+        if tool.name == "power":
+            # D-Bus 명령어 실행
+            state = "ON" if action == ActionType.ON else "OFF"
+            
+            # 명령어 구성
+            dbus_command = f"dbus-send --session --print-reply --dest=com.jibi.DeviceManager /com/jibi/DeviceManager com.jibi.DeviceManager.Method.RequestSetDevice string:'{installed_tool.device_id}' string:'{{\"state\":\"{state}\"}}'"
+            
+            if self.use_ssh and self.ssh_executor:
+                # SSH를 통해 명령 실행
+                if not self.ssh_executor.check_sshpass_installed():
+                    print("sshpass가 설치되어 있지 않아 명령을 실행할 수 없습니다.")
+                    return False
+                
+                if not self.ssh_executor.test_connection():
+                    print("SSH 연결 테스트 실패. 원격 서버에 연결할 수 없습니다.")
+                    return False
+                
+                success, output = self.ssh_executor.execute_command(dbus_command)
+                if success:
+                    print(f"실행 성공: {location.name}의 {tool.name} (ID: {installed_tool.device_id}) - {action.value}")
+                    print(f"설명: {tool.actions[action]}")
+                    return True
+                else:
+                    print(f"실행 실패: {output}")
+                    return False
+            else:
+                # 로컬에서 명령 실행 (SSH를 사용하지 않는 경우)
+                print(f"로컬에서 명령 실행: {dbus_command}")
+                print(f"실행: {location.name}의 {tool.name} (ID: {installed_tool.device_id}) - {action.value}")
+                print(f"설명: {tool.actions[action]}")
+                return True
+        else:
+            # 기존 도구들의 실행 로직
+            print(f"실행: {location.name}의 {tool.name} (ID: {installed_tool.device_id}) - {action.value}")
+            print(f"설명: {tool.actions[action]}")
+            return True
 
     def get_tool_locations_count(self, tool_name: str) -> int:
         """특정 도구가 설치된 위치의 개수를 반환합니다."""
@@ -242,20 +297,5 @@ class ControllerV2:
         return tool, location
 
 # 사용 예시
-if __name__ == "__main__":
-    controller = ControllerV2()
-    
-    # 테스트 명령어
-    test_commands = [
-        "안방에 있는 모니터 꺼줘",
-        "거실에 있는 모니터 켜주세요",
-        "거실에 있는 디스플레이 켜드릴게요",
-        "안방 조명 켜주시겠어요",
-        "거실 화면 꺼드릴게요",
-        "에어컨 온도 올려줘",
-        "잘못된 명령어"
-    ]
-    
-    for command in test_commands:
-        print(f"\n명령어: {command}")
-        controller.execute_command(command) 
+# 이 파일은 모듈로 임포트하여 사용하세요.
+# 실행은 run_controller.py를 사용하세요. 

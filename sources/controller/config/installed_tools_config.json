@@ -39,6 +39,11 @@
       "tool_name": "air_conditioner",
       "location": "거실",
       "device_id": "aircon_1"
+    },
+    {
+      "tool_name": "power",
+      "location": "전체",
+      "device_id": "onf-power"
     }
   ]
 }

@@ -36,5 +36,14 @@
       "down": "decrease_temperature"
     },
     "description": "방안의 에어컨을 제어합니다."
+  },
+  {
+    "name": "power",
+    "synonyms": ["전원", "파워", "전기"],
+    "actions": {
+      "on": "turn_on_power",
+      "off": "turn_off_power"
+    },
+    "description": "전원을 제어합니다."
   }
 ]
