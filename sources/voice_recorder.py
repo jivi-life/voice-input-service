@@ -61,10 +61,9 @@ class VoiceRecorder:
         return output_file_name
 
     def record(self):
-        logger.info("녹음을 시작합니다.")
-
         self.record_start_time = time.time()
         self.record_end_countdown_start_time = None
+        logger.info(f"녹음을 시작합니다. {self.record_start_time}")
 
         while True:
             audio_chunk = self.STREAM.read(self.RECORD_NUM_SAMPLES, exception_on_overflow = False)
@@ -76,10 +75,15 @@ class VoiceRecorder:
             new_confidence = self.MODEL(torch.from_numpy(audio_float32), self.RECORD_RATE).item()
     
             if new_confidence > self.VAD_CONFIDENCE_THRESHOLD:
+                # 음성 감지
                 self.record_end_countdown_start_time = None
             elif time.time() - self.record_start_time > self.SEC_FOR_MIN_RECORD_TIME \
-                and (self.record_end_countdown_start_time is None or time.time() - self.record_end_countdown_start_time > self.SEC_FOR_RECORD_END_COUNTDOWN):
+                and (self.record_end_countdown_start_time is None \
+                     or time.time() - self.record_end_countdown_start_time > self.SEC_FOR_RECORD_END_COUNTDOWN): 
+                # 녹음 시작 후 최소 녹음 시간 초과 상태에서,
                 if self.record_end_countdown_start_time is None:
+                    # 더이상 음성이 감지되지 않음 - Stop countdown 시작
                     self.record_end_countdown_start_time = time.time()
                 else:
+                    # 녹음 종료 대기 시간 초과로 녹음 종료
                     return self.stop_recording_and_save_audio()

@@ -37,15 +37,15 @@ class WakewordDetector:
                                             , record_rate=constants.RECORD_RATE
                                             , record_num_samples=constants.RECORD_NUM_SAMPLES
                                             , vad_confidence_threshold=constants.VAD_CONFIDENCE_THRESHOLD)
-        self.STT_CONVERTER = STTConverter(model_size=constants.STT_MODEL_SIZE, input_dir=constants.VAD_OUTPUT_DIR, output_dir=constants.STT_OUTPUT_DIR)
+
+        self.STT_CONVERTER = STTConverter(model_size=constants.STT_MODEL_SIZE
+                                          , input_dir=constants.VAD_OUTPUT_DIR
+                                          , output_dir=constants.STT_OUTPUT_DIR)
 
         self.WAKEWORD_THRESHOLD = constants.WAKEUP_THRESHOLD    
         self.DISABLE_ACTIVATION_SOUND = constants.DISABLE_ACTIVATION_SOUND
-        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION  
-        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION
+        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION 
         
-        
-
     def detect(self):
         logger.info("Wakeword Detection을 시작합니다.")
         while True:
