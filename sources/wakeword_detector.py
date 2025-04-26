@@ -1,5 +1,5 @@
 import platform
-from controller.controller_v2 import ControllerV2
+from controller.controller_v3 import ControllerV3
 from variables import constants
 if platform.system() == "Windows":
     import pyaudiowpatch as pyaudio
@@ -42,7 +42,7 @@ class WakewordDetector:
         self.WAKEWORD_THRESHOLD = constants.WAKEUP_THRESHOLD    
         self.DISABLE_ACTIVATION_SOUND = constants.DISABLE_ACTIVATION_SOUND
         self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION
-        self.COMMAND_PROCESSOR = ControllerV2()
+        self.COMMAND_PROCESSOR = ControllerV3()
 
     def detect(self):
         logger.info("Wakeword Detection을 시작합니다.")
