@@ -5,7 +5,7 @@ from enum import Enum
 import os
 import subprocess
 import shutil
-from sources.controller.ssh_executor import SSHExecutor
+from .ssh_executor import SSHExecutor
 
 
 class ActionType(Enum):
