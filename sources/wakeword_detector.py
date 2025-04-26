@@ -1,5 +1,5 @@
 import platform
-from controller.controller_v3 import ControllerV3
+from sources.controller.controller_v3 import ControllerV3
 from variables import constants
 if platform.system() == "Windows":
     import pyaudiowpatch as pyaudio
