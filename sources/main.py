@@ -1,5 +1,5 @@
-from sources.wakeword_detector import WakewordDetector
-from sources import audio_file_watcher
+from wakeword_detector import WakewordDetector
+import audio_file_watcher
 import threading
 import os
 
