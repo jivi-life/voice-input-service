@@ -28,3 +28,13 @@ class STTConverter:
 
         logger.info(f"결과 텍스트 파일을 생성했습니다. 소요시간 : {time.time() - text_file_generation_start_time}초")
         logger.info(f"STT를 완료했습니다.")
+    
+    def wav2string(self, file_name):
+        file_path = self.INPUT_DIR + "/" + file_name    
+        logger.info(f"STT를 시작합니다. 대상파일 : {file_path}")
+
+        segments, info = self.MODEL.transcribe(file_path, beam_size=5, language="ko")
+        text_data = "".join([segment.text for segment in segments])
+
+        logger.info(f"STT를 완료했습니다.")
+        return text_data

@@ -12,16 +12,20 @@ from utils.beep import playBeep
 from voice_recorder import VoiceRecorder
 from stt_converter import STTConverter
 from utils import logger
+import os
+from device_manager_client import DeviceManagerClient
 
 class WakewordDetector:
     def __init__(self):
+        model_path = os.path.join(os.path.dirname(__file__), "../models/jeebeeya.onnx")
         download_models(model_names=["melspectrogram.tflite", "melspectrogram.onnx"])
 
         self.AUDIO = pyaudio.PyAudio()
         self.MIC_STREAM = self.AUDIO.open(format=constants.MIC_FORMAT, channels=constants.MIC_CHANNELS, rate=constants.MIC_RATE, input=True, frames_per_buffer=constants.MIC_CHUNK)
         self.MIC_CHUNK = constants.MIC_CHUNK
         self.OWW_MODEL = Model(
-            wakeword_models=["./models/jeebeeya.onnx"],
+            # wakeword_models=["./models/jeebeeya.onnx"],
+            wakeword_models=[model_path],
             enable_speex_noise_suppression=constants.OPENWAKEWORD_NOISE_SUPPRESSION,
             vad_threshold = constants.OPENWAKEWORD_VAD_THRESHOLD,
             inference_framework=constants.OPENWAKEWORD_INFERENCE_FRAMEWORK
@@ -44,29 +48,61 @@ class WakewordDetector:
 
         self.WAKEWORD_THRESHOLD = constants.WAKEUP_THRESHOLD    
         self.DISABLE_ACTIVATION_SOUND = constants.DISABLE_ACTIVATION_SOUND
-        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION 
+        self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION = constants.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION
+
+        self.DM_CLIENT = DeviceManagerClient()
         
     def detect(self):
         logger.info("Wakeword Detection을 시작합니다.")
+        first_flag = True
         while True:
             mic_audio = np.frombuffer(self.MIC_STREAM.read(self.MIC_CHUNK, exception_on_overflow = False), dtype=np.int16)
             prediction = self.OWW_MODEL.predict(mic_audio)
 
-            logger.info(prediction)
+            if (first_flag ==True):
+                first_flag = False
+                logger.info(prediction)
             # 예) prediction = {'jeebeeya': 0.0007940829}
             for mdl in prediction.keys():
                 if prediction[mdl] >= self.WAKEWORD_THRESHOLD:
                     logger.info(f'\"{mdl}\" 모델이 감지되었습니다. 정확도: {prediction[mdl]}')
 
                     if not self.DISABLE_ACTIVATION_SOUND:
-                        playBeep('./audios/activation.wav', self.AUDIO)
+                        activation_audio_path = os.path.join(os.path.dirname(__file__), "../audios/activation.wav")
+                        playBeep(activation_audio_path, self.AUDIO)
 
                     output_file_name = self.VOICE_RECORDER.record()
                     self.STT_CONVERTER.convert(output_file_name)
+                    
+                    segments = self.STT_CONVERTER.wav2string(output_file_name)
+                    logger.info(f"STT 결과 : {segments}")
+
+                    if "켜줘" in segments:
+                        logger.info("켜줘")
+                        self.DM_CLIENT.request_set_device_status('0x70b3d52b6005b65d', '{"state":"ON"}')
+                    if "꺼줘" in segments:
+                        logger.info("꺼줘")
+                        self.DM_CLIENT.request_set_device_status('0x70b3d52b6005b65d', '{"state":"OFF"}')
+                    if "이름 설정" in segments:
+                        logger.info("이름 설정")
+                        self.DM_CLIENT.request_set_device_name('0x70b3d52b6005b65d', '나의 콘센트')
+                        list = self.DM_CLIENT.get_device_id_name_list()
+                        logger.info(f"Device ID Name List: {list}")
+                    if "삭제해" in segments:
+                        logger.info("삭제해")
+                        self.DM_CLIENT.request_remove_device('0x70b3d52b6005b65d', False, False)
+                        list = self.DM_CLIENT.get_device_id_name_list()
+                        logger.info(f"Device ID Name List: {list}")
+                    if "연결해" in segments:
+                        logger.info("연결해")
+                        self.DM_CLIENT.request_zigbee_permit_join(30)
 
                     logger.info(f"{self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION}초 뒤 Wakeword Detection을 다시 시작합니다.")
                     time.sleep(self.SEC_BETWEEN_RECORD_END_AND_NEXT_ACTIVATION)
 
                     self.OWW_MODEL.reset()
                     logger.info("Wakeword Detection을 다시 시작했습니다.")
+                    first_flag = True
                     break
+
+
