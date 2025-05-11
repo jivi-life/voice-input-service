@@ -77,20 +77,23 @@ class WakewordDetector:
                     segments = self.STT_CONVERTER.wav2string(output_file_name)
                     logger.info(f"STT 결과 : {segments}")
 
+                    ## TODO : 기기명이나 기기이름 받아 사용하도록 수정 필요
+                    my_device_id = '0x70b3d52b6005b65d'
+
                     if "켜줘" in segments:
                         logger.info("켜줘")
-                        self.DM_CLIENT.request_set_device_status('0x70b3d52b6005b65d', '{"state":"ON"}')
+                        self.DM_CLIENT.request_set_device_status(my_device_id, '{"state":"ON"}')
                     if "꺼줘" in segments:
                         logger.info("꺼줘")
-                        self.DM_CLIENT.request_set_device_status('0x70b3d52b6005b65d', '{"state":"OFF"}')
+                        self.DM_CLIENT.request_set_device_status(my_device_id, '{"state":"OFF"}')
                     if "이름 설정" in segments:
                         logger.info("이름 설정")
-                        self.DM_CLIENT.request_set_device_name('0x70b3d52b6005b65d', '나의 콘센트')
+                        self.DM_CLIENT.request_set_device_name(my_device_id, '나의 콘센트')
                         list = self.DM_CLIENT.get_device_id_name_list()
                         logger.info(f"Device ID Name List: {list}")
                     if "삭제해" in segments:
                         logger.info("삭제해")
-                        self.DM_CLIENT.request_remove_device('0x70b3d52b6005b65d', False, False)
+                        self.DM_CLIENT.request_remove_device(my_device_id, False, False)
                         list = self.DM_CLIENT.get_device_id_name_list()
                         logger.info(f"Device ID Name List: {list}")
                     if "연결해" in segments:
