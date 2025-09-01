@@ -3,7 +3,8 @@
         {
             "name": "Linux",
             "includePath": [
-                "${workspaceFolder}/src/include/**"
+                "${workspaceFolder}/src/include/**",
+                "/usr/include/"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/g++",
