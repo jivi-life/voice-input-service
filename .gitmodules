@@ -1,3 +1,3 @@
-[submodule "src/common"]
-	path = src/common
-	url = ssh://git@gitlab.jibi.life:8094/jibi/shared-core.git
+[submodule "third_party/whisper.cpp"]
+	path = third_party/whisper.cpp
+	url = https://github.com/ggml-org/whisper.cpp.git
