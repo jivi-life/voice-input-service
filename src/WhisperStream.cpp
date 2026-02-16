@@ -133,7 +133,7 @@ std::string WhisperStream::transcribeAudio() {
     wparams.print_realtime   = false;
     wparams.print_timestamps = params_.print_timestamps;
     wparams.translate        = params_.translate;
-    wparams.single_segment   = false; // 여러 세그먼트 허용
+    wparams.single_segment   = true; // 한 세그먼트만 출력
     wparams.max_tokens       = params_.max_tokens;
     wparams.language         = params_.language.c_str();
     wparams.n_threads        = params_.n_threads;

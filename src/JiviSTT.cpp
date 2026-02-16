@@ -16,31 +16,68 @@ JiviSTT::~JiviSTT() {
 
 bool JiviSTT::initialize() {
     LOG("GPIO STT 시스템 초기화 중...");
-    
+
+    // DBus 초기화 (TranscriptionResult 시그널 발송용)
+    if (!initDbus()) {
+        ERROR("DBus 초기화 실패");
+        return false;
+    }
+
     // Whisper 스트림 초기화
     if (!whisper_stream_.initialize()) {
         ERROR("Whisper 스트림 초기화 실패");
         return false;
     }
-    
+
     // GPIO 버튼 초기화
     if (!gpio_button_.initialize()) {
         ERROR("GPIO 버튼 초기화 실패");
         return false;
     }
-    
+
     // 버튼 이벤트 콜백 설정
     gpio_button_.setCallback([this](GpioButton::ButtonEvent event) {
         handleButtonEvent(event);
     });
-    
+
     // 인식 결과 콜백 설정
     whisper_stream_.setTranscriptionCallback([this](const std::vector<TranscriptionResult>& results) {
         handleTranscriptionResult(results);
     });
-    
+
     LOG("GPIO STT 시스템 초기화 완료");
     return true;
+}
+
+bool JiviSTT::initDbus() {
+    try {
+        dbus_connection_ = sdbus::createSessionBusConnection(sdbus::ServiceName("com.jivi.JiviSTT"));
+        if (!dbus_connection_) {
+            ERROR("DBus 세션 버스 연결 실패");
+            return false;
+        }
+        dbus_adaptor_ = std::make_unique<STTDbusAdaptor>(*dbus_connection_);
+        dbus_thread_ = std::thread([this]() {
+            dbus_connection_->enterEventLoop();
+        });
+        LOG("DBus 초기화 완료 (com.jivi.JiviSTT, /com/jivi/STT)");
+        return true;
+    } catch (const sdbus::Error& e) {
+        ERROR("DBus 초기화 오류: %s - %s", e.getName().c_str(), e.getMessage().c_str());
+        return false;
+    }
+}
+
+void JiviSTT::shutdownDbus() {
+    if (dbus_connection_) {
+        dbus_connection_->leaveEventLoop();
+        if (dbus_thread_.joinable()) {
+            dbus_thread_.join();
+        }
+        dbus_adaptor_.reset();
+        dbus_connection_.reset();
+        LOG("DBus 종료");
+    }
 }
 
 void JiviSTT::start() {
@@ -59,15 +96,17 @@ void JiviSTT::start() {
 
 void JiviSTT::stop() {
     g_running = false;
-    
+
     gpio_button_.stopMonitoring();
-    
+
     // STT 진행 중이면 취소
     if (is_stt_active_) {
         whisper_stream_.cancelRecording();
         // detach된 스레드이므로 join 불필요
     }
-    
+
+    shutdownDbus();
+
     LOG("GPIO STT 시스템 중지");
 }
 
@@ -107,12 +146,16 @@ void JiviSTT::handleTranscriptionResult(const std::vector<TranscriptionResult>& 
     LOG("\n=== 인식 결과 ===");
     for (const auto& result : results) {
         if (result.has_timestamp) {
-            LOG("[%s --> %s] %s", 
+            LOG("[%s --> %s] %s",
                 WhisperStream::timestampToString(result.start_time, false).c_str(),
                 WhisperStream::timestampToString(result.end_time, false).c_str(),
                 result.text.c_str());
         } else {
             LOG("%s", result.text.c_str());
+        }
+        // DBus TranscriptionResult 시그널 발송
+        if (dbus_adaptor_ && !result.text.empty()) {
+            dbus_adaptor_->emitTranscriptionResult(result.text);
         }
     }
     LOG("================");
