@@ -6,6 +6,7 @@ set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -O3 -Wno-format-truncation")
 
 # 헤더 파일 경로 설정
 include_directories(src/include)
+include_directories(/opt/jivi/include)
 
 # 라이브러리 찾기
 find_package(PkgConfig REQUIRED)
@@ -37,7 +38,6 @@ target_link_libraries(JiviSTT
     ${WHISPER_LIB}
     ${GGML_LIB}
     ${GGML_BASE_LIB}
-    m
 )
 
 target_compile_options(JiviSTT PRIVATE ${SDL2_CFLAGS_OTHER} ${GPIOD_CFLAGS_OTHER})

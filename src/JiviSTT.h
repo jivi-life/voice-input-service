@@ -2,7 +2,7 @@
 
 #include "WhisperStream.h"
 #include "GpioButton.h"
-#include "common/util/log.h"
+#include "shared_core/util/log.h"
 
 #include <chrono>
 #include <cstdio>

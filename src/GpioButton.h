@@ -120,7 +120,7 @@ private:
     
     // libgpiod 객체들
     gpiod_chip* chip_;
-    gpiod_line* line_;
+    gpiod_line_request* request_;
     
     // 상태 관리
     bool initialized_;

@@ -1,5 +1,5 @@
 #include "GpioButton.h"
-#include "common/util/log.h"
+#include "shared_core/util/log.h"
 #include <iostream>
 #include <stdexcept>
 
@@ -10,7 +10,7 @@ GpioButton::GpioButton(const std::string& chipname,
     , lineNum_(lineNum)
     , consumerName_(consumerName)
     , chip_(nullptr)
-    , line_(nullptr)
+    , request_(nullptr)
     , initialized_(false)
     , lastState_(ButtonState::RELEASED)
     , monitoring_(false)
@@ -31,31 +31,61 @@ bool GpioButton::initialize() {
         return true;
     }
 
-    // GPIO 칩 열기
-    chip_ = gpiod_chip_open_by_name(chipname_.c_str());
+    // libgpiod v2: 칩은 경로로 열기 (예: /dev/gpiochip4)
+    std::string path = "/dev/" + chipname_;
+    chip_ = gpiod_chip_open(path.c_str());
     if (!chip_) {
-        ERROR("GPIO 칩 열기 실패: %s", chipname_.c_str());
+        ERROR("GPIO 칩 열기 실패: %s", path.c_str());
         return false;
     }
 
-    // GPIO 라인 가져오기
-    line_ = gpiod_chip_get_line(chip_, lineNum_);
-    if (!line_) {
-        ERROR("GPIO 라인 가져오기 실패: %d", lineNum_);
+    // 요청 설정 (consumer 이름)
+    gpiod_request_config* req_cfg = gpiod_request_config_new();
+    if (!req_cfg) {
+        ERROR("request_config 생성 실패");
+        cleanup();
+        return false;
+    }
+    gpiod_request_config_set_consumer(req_cfg, consumerName_.c_str());
+
+    // 라인 설정: 입력 + 풀업
+    gpiod_line_settings* line_settings = gpiod_line_settings_new();
+    if (!line_settings) {
+        gpiod_request_config_free(req_cfg);
+        cleanup();
+        return false;
+    }
+    gpiod_line_settings_set_direction(line_settings, GPIOD_LINE_DIRECTION_INPUT);
+    gpiod_line_settings_set_bias(line_settings, GPIOD_LINE_BIAS_PULL_UP);
+
+    gpiod_line_config* line_cfg = gpiod_line_config_new();
+    if (!line_cfg) {
+        gpiod_line_settings_free(line_settings);
+        gpiod_request_config_free(req_cfg);
+        cleanup();
+        return false;
+    }
+    if (gpiod_line_config_add_line_settings(line_cfg, &lineNum_, 1, line_settings) < 0) {
+        gpiod_line_config_free(line_cfg);
+        gpiod_line_settings_free(line_settings);
+        gpiod_request_config_free(req_cfg);
         cleanup();
         return false;
     }
 
-    // 입력 모드로 설정 (풀업 저항 활성화)
-    if (gpiod_line_request_input_flags(line_, consumerName_.c_str(), 
-                                       GPIOD_LINE_REQUEST_FLAG_BIAS_PULL_UP) < 0) {
-        ERROR("GPIO 라인을 입력 모드로 설정 실패");
+    request_ = gpiod_chip_request_lines(chip_, req_cfg, line_cfg);
+    gpiod_line_config_free(line_cfg);
+    gpiod_line_settings_free(line_settings);
+    gpiod_request_config_free(req_cfg);
+
+    if (!request_) {
+        ERROR("GPIO 라인 요청 실패 (칩: %s, 라인: %d)", chipname_.c_str(), lineNum_);
         cleanup();
         return false;
     }
 
     // 초기 상태 읽기
-    int val = gpiod_line_get_value(line_);
+    int val = gpiod_line_request_get_value(request_, lineNum_);
     if (val < 0) {
         ERROR("초기 GPIO 값 읽기 실패");
         cleanup();
@@ -77,7 +107,7 @@ GpioButton::ButtonState GpioButton::readState() {
         throw std::runtime_error("GPIO 버튼이 초기화되지 않았습니다.");
     }
 
-    int val = gpiod_line_get_value(line_);
+    int val = gpiod_line_request_get_value(request_, lineNum_);
     if (val < 0) {
         ERROR("GPIO 값 읽기 실패");
         throw std::runtime_error("GPIO 값 읽기 실패");
@@ -211,9 +241,9 @@ void GpioButton::handleStateChange(ButtonState newState) {
 }
 
 void GpioButton::cleanup() {
-    if (line_) {
-        gpiod_line_release(line_);
-        line_ = nullptr;
+    if (request_) {
+        gpiod_line_request_release(request_);
+        request_ = nullptr;
     }
     
     if (chip_) {
