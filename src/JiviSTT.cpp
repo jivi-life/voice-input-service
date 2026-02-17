@@ -35,6 +35,11 @@ bool JiviSTT::initialize() {
         return false;
     }
 
+    // ReSpeaker LED 초기화 (싱글톤; 실패 시 경고만, LED 없이 동작)
+    if (!RespeakerLed::getInstance().initialize()) {
+        WARN("ReSpeaker LED 초기화 실패 (녹음 표시 LED 미동작)");
+    }
+
     // 버튼 이벤트 콜백 설정
     gpio_button_.setCallback([this](GpioButton::ButtonEvent event) {
         handleButtonEvent(event);
@@ -105,6 +110,8 @@ void JiviSTT::stop() {
         // detach된 스레드이므로 join 불필요
     }
 
+    RespeakerLed::getInstance().off();
+
     shutdownDbus();
 
     LOG("GPIO STT 시스템 중지");
@@ -122,8 +129,10 @@ void JiviSTT::handleButtonEvent(GpioButton::ButtonEvent event) {
             if (is_stt_active_) {
                 LOG("STT 취소");
                 whisper_stream_.cancelRecording();
+                RespeakerLed::getInstance().off();
             } else {
                 LOG("STT 시작");
+                RespeakerLed::getInstance().enqueueRecordingStart();
                 is_stt_active_ = true;
                 stt_thread_ = std::thread([this]() { sttThreadFunc(); });
                 stt_thread_.detach();
@@ -164,7 +173,8 @@ void JiviSTT::handleTranscriptionResult(const std::vector<TranscriptionResult>& 
 void JiviSTT::sttThreadFunc() {
     std::string result = whisper_stream_.recordAndTranscribe();
     is_stt_active_ = false;
-    
+    RespeakerLed::getInstance().enqueueRecordingEnd();
+
     // 결과가 있으면 로그 출력 (콜백이 이미 처리했지만 추가 정보)
     if (!result.empty()) {
         LOG("계속 듣는 중... (버튼 클릭으로 중지, 긴 누름으로 종료)");

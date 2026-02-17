@@ -26,6 +26,7 @@ add_executable(JiviSTT
     src/include/common-ggml.cpp
     src/WhisperStream.cpp
     src/GpioButton.cpp
+    src/RespeakerLed.cpp
 )
 
 # whisper 라이브러리 찾기

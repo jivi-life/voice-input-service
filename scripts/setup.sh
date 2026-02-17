@@ -98,6 +98,11 @@ if [ "$INSTALL_SYSTEM_DEPS" = true ]; then
             libsdl2-dev \
             libgpiod-dev \
             git
+        # Raspberry Pi에서 SPI 활성화
+        if command -v raspi-config &>/dev/null; then
+            print_info "Raspberry Pi SPI 활성화 중..."
+            sudo raspi-config nonint do_spi 0
+        fi
         print_info "시스템 의존성 설치 완료"
     else
         print_warning "Debian/Ubuntu 계열이 아닙니다. 다음 패키지를 수동으로 설치하세요:"

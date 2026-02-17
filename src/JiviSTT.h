@@ -2,6 +2,7 @@
 
 #include "WhisperStream.h"
 #include "GpioButton.h"
+#include "RespeakerLed.h"
 #include "shared_core/util/log.h"
 #include "shared_core/dbus/stt/server/STT-glue.h"
 #include <sdbus-c++/sdbus-c++.h>
