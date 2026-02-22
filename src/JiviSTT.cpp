@@ -56,16 +56,23 @@ bool JiviSTT::initialize() {
 
 bool JiviSTT::initDbus() {
     try {
-        dbus_connection_ = sdbus::createSessionBusConnection(sdbus::ServiceName("com.jivi.JiviSTT"));
+        // DBus 세션 버스 연결 생성 및 서비스 이름 요청
+        // ServiceName 파라미터로 서비스 이름을 자동 요청
+        dbus_connection_ = sdbus::createSessionBusConnection(sdbus::ServiceName(DBUS_SERVICE_NAME));
         if (!dbus_connection_) {
             ERROR("DBus 세션 버스 연결 실패");
             return false;
         }
+        
+        // Adaptor 생성 및 등록
         dbus_adaptor_ = std::make_unique<STTDbusAdaptor>(*dbus_connection_);
+        
+        // DBus 이벤트 루프 시작
         dbus_thread_ = std::thread([this]() {
             dbus_connection_->enterEventLoop();
         });
-        LOG("DBus 초기화 완료 (com.jivi.JiviSTT, /com/jivi/STT)");
+        
+        LOG("DBus 초기화 완료 (서비스: %s, 경로: %s)", DBUS_SERVICE_NAME, DBUS_OBJECT_PATH);
         return true;
     } catch (const sdbus::Error& e) {
         ERROR("DBus 초기화 오류: %s - %s", e.getName().c_str(), e.getMessage().c_str());

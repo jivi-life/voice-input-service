@@ -7,6 +7,11 @@
 #include "shared_core/dbus/stt/server/STT-glue.h"
 #include <sdbus-c++/sdbus-c++.h>
 
+namespace {
+    constexpr const char* DBUS_SERVICE_NAME = "com.jivi.STT";
+    constexpr const char* DBUS_OBJECT_PATH = "/com/jivi/STT";
+}
+
 #include <chrono>
 #include <cstdio>
 #include <memory>
@@ -23,11 +28,15 @@
 class STTDbusAdaptor : public sdbus::AdaptorInterfaces<com::jivi::STT_adaptor> {
 public:
     STTDbusAdaptor(sdbus::IConnection& connection)
-        : AdaptorInterfaces(connection, sdbus::ObjectPath("/com/jivi/STT"))
+        : AdaptorInterfaces(connection, sdbus::ObjectPath(DBUS_OBJECT_PATH))
     {
         registerAdaptor();
     }
-    ~STTDbusAdaptor() { unregisterAdaptor(); }
+    
+    ~STTDbusAdaptor()
+    {
+        unregisterAdaptor();
+    }
 };
 
 /**
