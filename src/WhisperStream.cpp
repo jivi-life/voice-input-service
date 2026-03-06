@@ -1,5 +1,5 @@
 #include "WhisperStream.h"
-#include "shared_core/util/log.h"
+#include "shared_core/common/util/log.h"
 #include <iostream>
 #include <sstream>
 #include <iomanip>

@@ -4,7 +4,7 @@
 #include "GpioButton.h"
 #include "RespeakerLed.h"
 #include "dbus/STTAdaptor.h"
-#include "shared_core/util/log.h"
+#include "shared_core/common/util/log.h"
 #include <sdbus-c++/sdbus-c++.h>
 
 namespace {

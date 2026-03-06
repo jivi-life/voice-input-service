@@ -48,7 +48,7 @@ struct WhisperStreamParams {
     bool use_gpu       = false;
     
     std::string language = "ko";              // 인식할 언어 (기본: "ko", 영어는 "en")
-    std::string model = "models/ggml-base.bin"; // 모델 파일 경로 (기본: 다국어 모델)
+    std::string model = "models/ggml-base-q8_0.bin"; // 모델 파일 경로 (기본: 다국어 모델)
     std::string file_name_out;
 };
 
