@@ -3,8 +3,8 @@
 #include "WhisperStream.h"
 #include "GpioButton.h"
 #include "RespeakerLed.h"
+#include "dbus/STTAdaptor.h"
 #include "shared_core/util/log.h"
-#include "shared_core/dbus/stt/server/STT-glue.h"
 #include <sdbus-c++/sdbus-c++.h>
 
 namespace {
@@ -25,18 +25,22 @@ namespace {
 #include <signal.h>
 
 /** DBus Adaptor: com.jivi.STT TranscriptionResult 시그널 발송 */
-class STTDbusAdaptor : public sdbus::AdaptorInterfaces<com::jivi::STT_adaptor> {
+class STTDbusAdaptor {
 public:
     STTDbusAdaptor(sdbus::IConnection& connection)
-        : AdaptorInterfaces(connection, sdbus::ObjectPath(DBUS_OBJECT_PATH))
+        : object_(sdbus::createObject(connection, sdbus::ObjectPath(DBUS_OBJECT_PATH)))
+        , adaptor_(*object_)
     {
-        registerAdaptor();
     }
-    
-    ~STTDbusAdaptor()
+
+    void emitTranscriptionResult(const std::string& text)
     {
-        unregisterAdaptor();
+        adaptor_.emitTranscriptionResult(text);
     }
+
+private:
+    std::unique_ptr<sdbus::IObject> object_;
+    com::jivi::STT_adaptor adaptor_;
 };
 
 /**
