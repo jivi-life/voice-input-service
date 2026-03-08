@@ -136,6 +136,7 @@ if [ "$INSTALL_WHISPER" = true ]; then
 
     print_info "whisper.cpp 설치 중 ( /usr/local )..."
     sudo cmake --install build
+    sudo ldconfig
 
     cd "$PROJECT_ROOT"
     print_info "whisper.cpp 설치 완료"
