@@ -1,20 +1,20 @@
-#include "JiviSTT.h"
+#include "VoiceInputService.h"
 
 // 전역 종료 플래그
 extern std::atomic<bool> g_running;
 
-JiviSTT::JiviSTT(const WhisperStreamParams& whisper_params)
+VoiceInputService::VoiceInputService(const WhisperStreamParams& whisper_params)
     : whisper_stream_(whisper_params)
     , gpio_button_("gpiochip4", 17, "jivi_stt_button")
     , is_stt_active_(false)
 {
 }
 
-JiviSTT::~JiviSTT() {
+VoiceInputService::~VoiceInputService() {
     stop();
 }
 
-bool JiviSTT::initialize() {
+bool VoiceInputService::initialize() {
     LOG("GPIO STT 시스템 초기화 중...");
 
     // DBus 초기화 (TranscriptionResult 시그널 발송용)
@@ -54,7 +54,7 @@ bool JiviSTT::initialize() {
     return true;
 }
 
-bool JiviSTT::initDbus() {
+bool VoiceInputService::initDbus() {
     try {
         // DBus 세션 버스 연결 생성 및 서비스 이름 요청
         // ServiceName 파라미터로 서비스 이름을 자동 요청
@@ -80,7 +80,7 @@ bool JiviSTT::initDbus() {
     }
 }
 
-void JiviSTT::shutdownDbus() {
+void VoiceInputService::shutdownDbus() {
     if (dbus_connection_) {
         dbus_connection_->leaveEventLoop();
         if (dbus_thread_.joinable()) {
@@ -92,7 +92,7 @@ void JiviSTT::shutdownDbus() {
     }
 }
 
-void JiviSTT::start() {
+void VoiceInputService::start() {
     if (!gpio_button_.isInitialized() || !whisper_stream_.isInitialized()) {
         ERROR("시스템이 초기화되지 않았습니다");
         return;
@@ -106,7 +106,7 @@ void JiviSTT::start() {
     LOG("Ctrl+C로 종료");
 }
 
-void JiviSTT::stop() {
+void VoiceInputService::stop() {
     g_running = false;
 
     gpio_button_.stopMonitoring();
@@ -124,7 +124,7 @@ void JiviSTT::stop() {
     LOG("GPIO STT 시스템 중지");
 }
 
-void JiviSTT::handleButtonEvent(GpioButton::ButtonEvent event) {
+void VoiceInputService::handleButtonEvent(GpioButton::ButtonEvent event) {
     switch (event) {
         case GpioButton::ButtonEvent::PRESS:
             LOG("버튼 눌림...");
@@ -158,7 +158,7 @@ void JiviSTT::handleButtonEvent(GpioButton::ButtonEvent event) {
     }
 }
 
-void JiviSTT::handleTranscriptionResult(const std::vector<TranscriptionResult>& results) {
+void VoiceInputService::handleTranscriptionResult(const std::vector<TranscriptionResult>& results) {
     LOG("\n=== 인식 결과 ===");
     for (const auto& result : results) {
         if (result.has_timestamp) {
@@ -177,7 +177,7 @@ void JiviSTT::handleTranscriptionResult(const std::vector<TranscriptionResult>& 
     LOG("================");
 }
 
-void JiviSTT::sttThreadFunc() {
+void VoiceInputService::sttThreadFunc() {
     std::string result = whisper_stream_.recordAndTranscribe();
     is_stt_active_ = false;
     RespeakerLed::getInstance().enqueueRecordingEnd();

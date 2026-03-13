@@ -4,12 +4,12 @@
 #include "GpioButton.h"
 #include "RespeakerLed.h"
 #include "dbus/STTAdaptor.h"
-#include "shared_core/common/util/log.h"
+#include "jivi_core/common/util/log.h"
 #include <sdbus-c++/sdbus-c++.h>
 
 namespace {
-    constexpr const char* DBUS_SERVICE_NAME = "com.jivi.STT";
-    constexpr const char* DBUS_OBJECT_PATH = "/com/jivi/STT";
+    constexpr const char* DBUS_SERVICE_NAME = "com.jivi.VoiceInputService";
+    constexpr const char* DBUS_OBJECT_PATH = "/com/jivi/VoiceInputService";
 }
 
 #include <chrono>
@@ -24,7 +24,7 @@ namespace {
 #include <atomic>
 #include <signal.h>
 
-/** DBus Adaptor: com.jivi.STT TranscriptionResult 시그널 발송 */
+/** DBus Adaptor: com.jivi.VoiceInputService TranscriptionResult 시그널 발송 */
 class STTDbusAdaptor {
 public:
     STTDbusAdaptor(sdbus::IConnection& connection)
@@ -46,7 +46,7 @@ private:
 /**
  * @brief GPIO 버튼 기반 STT 시스템 클래스
  */
-class JiviSTT {
+class VoiceInputService {
 private:
     WhisperStream whisper_stream_;
     GpioButton gpio_button_;
@@ -61,8 +61,8 @@ private:
     std::atomic<bool> is_stt_active_;
     
 public:
-    JiviSTT(const WhisperStreamParams& whisper_params);
-    ~JiviSTT();
+    VoiceInputService(const WhisperStreamParams& whisper_params);
+    ~VoiceInputService();
     
     bool initialize();
     void start();

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# JiviSTT 빌드 스크립트
+# VoiceInputService 빌드 스크립트
 #
 # 사용법: ./scripts/build.sh [옵션]
 # 옵션:
@@ -55,7 +55,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            echo "JiviSTT 빌드 스크립트"
+            echo "VoiceInputService 빌드 스크립트"
             echo ""
             echo "사용법: $0 [옵션]"
             echo ""
@@ -122,11 +122,11 @@ NPROC=$(nproc 2>/dev/null || echo 4)
 make -j"$NPROC"
 
 print_info "빌드 완료!"
-print_info "실행 파일: $BUILD_DIR/JiviSTT"
+print_info "실행 파일: $BUILD_DIR/VoiceInputService"
 
 # 실행 방법 안내
 echo ""
-print_info "실행: ./scripts/run.sh 또는 ./$BUILD_DIR/JiviSTT"
+print_info "실행: ./scripts/run.sh 또는 ./$BUILD_DIR/VoiceInputService"
 
 if [ ! -d "$PROJECT_ROOT/models" ] || [ -z "$(ls -A "$PROJECT_ROOT/models" 2>/dev/null)" ]; then
     echo ""

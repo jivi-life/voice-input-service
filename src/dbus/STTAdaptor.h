@@ -8,7 +8,7 @@ namespace com::jivi {
 class STT_adaptor
 {
 public:
-    static constexpr const char* INTERFACE_NAME = "com.jivi.STT";
+    static constexpr const char* INTERFACE_NAME = "com.jivi.VoiceInputService";
 
     explicit STT_adaptor(sdbus::IObject& object)
         : m_object(object)

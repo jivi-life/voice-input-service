@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# JiviSTT 환경 설정 스크립트
+# VoiceInputService 환경 설정 스크립트
 #
 # 의존성 설치 및 whisper.cpp 서브모듈 초기화/빌드/설치를 수행합니다.
 #
@@ -57,7 +57,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -h|--help)
-            echo "JiviSTT 환경 설정 스크립트"
+            echo "VoiceInputService 환경 설정 스크립트"
             echo ""
             echo "사용법: $0 [옵션]"
             echo ""
@@ -162,7 +162,7 @@ print_info "설정 완료!"
 echo ""
 echo "다음 단계:"
 echo "  1. 빌드: ./scripts/build.sh"
-echo "  2. 실행: ./scripts/run.sh (또는 ./build/JiviSTT)"
+echo "  2. 실행: ./scripts/run.sh (또는 ./build/VoiceInputService)"
 if [ -z "$DOWNLOAD_MODEL" ]; then
     echo ""
     print_warning "Whisper 모델이 없으면 --model 옵션으로 다운로드하세요:"

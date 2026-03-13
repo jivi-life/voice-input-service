@@ -1,7 +1,7 @@
 // GPIO 버튼을 사용한 Whisper STT 시스템
 // 버튼을 눌러 STT를 시작하고 VAD로 자동 종료
 //
-#include "JiviSTT.h"
+#include "VoiceInputService.h"
 
 #include <chrono>
 #include <cstdio>
@@ -86,11 +86,11 @@ int main(int argc, char** argv) {
         return 0;  // 도움말 출력 후 정상 종료
     }
     
-    // JiviSTT 시스템 생성 및 초기화
-    JiviSTT stt_system(params);
+    // VoiceInputService 시스템 생성 및 초기화
+    VoiceInputService stt_system(params);
     
     if (!stt_system.initialize()) {
-        ERROR("JiviSTT 시스템 초기화 실패");
+        ERROR("VoiceInputService 시스템 초기화 실패");
         return 1;
     }
     

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.12)
-project(JiviSTT LANGUAGES C CXX)
+project(VoiceInputService LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,9 +23,9 @@ pkg_check_modules(GPIOD REQUIRED libgpiod)
 find_package(Threads REQUIRED)
 
 # 실행 파일 생성
-add_executable(JiviSTT
+add_executable(VoiceInputService
     src/main.cpp
-    src/JiviSTT.cpp
+    src/VoiceInputService.cpp
     src/include/common.cpp
     src/include/common-sdl.cpp
     src/include/common-ggml.cpp
@@ -44,7 +44,7 @@ if(NOT EXISTS "${SDBUS_LIBRARY}")
 endif()
 
 # 링크 라이브러리
-target_link_libraries(JiviSTT
+target_link_libraries(VoiceInputService
     ${SDL2_LIBRARIES}
     ${GPIOD_LIBRARIES}
     Threads::Threads
@@ -54,4 +54,4 @@ target_link_libraries(JiviSTT
     ${GGML_BASE_LIB}
 )
 
-target_compile_options(JiviSTT PRIVATE ${SDL2_CFLAGS_OTHER} ${GPIOD_CFLAGS_OTHER})
+target_compile_options(VoiceInputService PRIVATE ${SDL2_CFLAGS_OTHER} ${GPIOD_CFLAGS_OTHER})

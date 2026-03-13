@@ -1,6 +1,6 @@
-# JiviSTT
+# VoiceInputService
 
-Whisper 기반 STT
+Whisper 기반 VoiceInputService
 - 임시로 GPIO 버튼으로 시작, 종료
 
 ## 특징
@@ -36,11 +36,11 @@ sudo apt-get install cmake libsdl2-dev libgpiod-dev
 ## 실행
 
 ```bash
-./build/JiviSTT
+./build/VoiceInputService
 ```
 
 **버튼 동작:**
-- 짧게 누름: STT 시작/취소
+- 짧게 누름: VoiceInput 시작/취소
 - 길게 누름 (1초): 프로그램 종료
 
 ## 프로젝트 구조
@@ -48,7 +48,7 @@ sudo apt-get install cmake libsdl2-dev libgpiod-dev
 ```
 src/
 ├── WhisperStream.*    # Whisper STT 코어 (녹음 → STT)
-├── JiviSTT.*          # 메인 로직 (GPIO + STT 통합)
+├── VoiceInputService.*          # 메인 로직 (GPIO + STT 통합)
 ├── GpioButton.*       # GPIO 버튼 제어
 └── main.cpp           # 진입점
 ```
@@ -61,8 +61,8 @@ src/
 std::string recordAndTranscribe();
 
 // 녹음 중지/취소
-void stopRecording();   // 정상 종료 (STT 수행)
-void cancelRecording(); // 취소 (STT 스킵)
+void stopRecording();   // 정상 종료 (VoiceInputService 수행)
+void cancelRecording(); // 취소 (VoiceInputService 스킵)
 ```
 
 ## 라이센스
